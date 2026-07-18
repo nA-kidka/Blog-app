@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Запросы доступа — Blog{% endblock %}
+{% block content %}
+<div class="feed-header">
+    <span class="feed-icon">🔔</span>
+    <h1 style="font-size:1.25rem;font-weight:700;">Запросы на доступ</h1>
+</div>
+{% if requests %}
+    {% for req in requests %}
+    <div class="access-request">
+        <div class="req-info">
+            <strong>{{ req.requester.username }}</strong> запрашивает доступ к посту
+            «<a href="{{ url_for('view_post', post_id=req.post_id) }}">{{ req.post.title }}</a>»
+            <br><small>{{ req.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+        </div>
+        <div class="req-actions">
+            <form method="POST" action="{{ url_for('approve_access', post_id=req.post_id, request_id=req.id) }}">
+                <button type="submit" class="btn btn-primary btn-sm">✓ Одобрить</button>
+            </form>
+            <form method="POST" action="{{ url_for('reject_access', post_id=req.post_id, request_id=req.id) }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕ Отклонить</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔔</div>
+        <p>Нет новых запросов на доступ.</p>
+    </div>
+{% endif %}
+{% endblock %}

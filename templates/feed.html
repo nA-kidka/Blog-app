@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Лента подписок — Blog{% endblock %}
+{% block content %}
+<div class="feed-header">
+    <span class="feed-icon">📋</span>
+    <h1 style="font-size:1.25rem;font-weight:700;">Лента подписок</h1>
+</div>
+{% if posts %}
+<div class="card-grid">
+    {% for post in posts %}
+    <div class="card">
+        <div class="card-thumb"><span>📝</span></div>
+        <div class="card-body">
+            <h2><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+            <div class="channel-name"><a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username }}</a></div>
+            <div class="meta">{{ post.created_at.strftime('%d.%m.%Y') }} · <span class="visibility-badge {{ post.visibility }}">{{ {'public':'Публичный','private':'Приватный','request_only':'По запросу'}[post.visibility] }}</span></div>
+            <div class="excerpt">{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</div>
+            {% if post.tags.all() %}
+            <div class="tags">
+                {% for tag in post.tags.all() %}
+                    <a href="{{ url_for('posts_by_tag', tag_name=tag.name) }}" class="tag">{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="actions">
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-sm btn-primary">Смотреть</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <p>В вашей ленте пока нет постов.</p>
+    <p style="margin-top:4px;font-size:0.9rem;color:#666;">Подпишитесь на других пользователей, чтобы видеть их посты здесь.</p>
+</div>
+{% endif %}
+{% endblock %}

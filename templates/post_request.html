@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — Blog{% endblock %}
+{% block content %}
+<div class="request-card">
+    <div class="lock-icon">🔒</div>
+    <h1>{{ post.title }}</h1>
+    <div style="margin-bottom:12px;">
+        <span class="visibility-badge request_only">Только по запросу</span>
+    </div>
+    <p class="req-desc">Автор: <a href="{{ url_for('user_profile', username=post.author.username) }}" style="color:#3ea6ff;">{{ post.author.username }}</a> · {{ post.created_at.strftime('%d.%m.%Y') }}</p>
+    {% if post.tags.all() %}
+    <div class="tags-row" style="justify-content:center;margin-bottom:16px;">
+        {% for tag in post.tags.all() %}
+            <a href="{{ url_for('posts_by_tag', tag_name=tag.name) }}" class="tag">#{{ tag.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <p class="req-desc">Этот пост доступен только по запросу автора.</p>
+    {% if current_user.is_authenticated %}
+        {% if has_request %}
+            <p class="req-status">✅ Запрос отправлен. Ожидайте ответа автора.</p>
+        {% else %}
+            <form method="POST" action="{{ url_for('request_access', post_id=post.id) }}" style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary">Отправить запрос на доступ</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p class="req-status" style="margin-top:12px;"><a href="{{ url_for('login') }}" style="color:#3ea6ff;">Войдите</a>, чтобы запросить доступ.</p>
+    {% endif %}
+    {% if current_user == post.author %}
+        <div style="margin-top:20px;">
+            <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-outline">Редактировать пост</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

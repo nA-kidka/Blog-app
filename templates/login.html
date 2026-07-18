@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Вход — Blog{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Вход</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(placeholder="example@email.com") }}
+            {% if form.email.errors %}<div class="errors">{{ form.email.errors[0] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(placeholder="••••••••") }}
+            {% if form.password.errors %}<div class="errors">{{ form.password.errors[0] }}</div>{% endif %}
+        </div>
+        {{ form.submit(class="submit-btn", style="width:100%;") }}
+    </form>
+    <p style="margin-top:16px;text-align:center;font-size:0.9rem;color:#aaa;">
+        Нет аккаунта? <a href="{{ url_for('register') }}" style="color:#3ea6ff;">Зарегистрируйтесь</a>
+    </p>
+</div>
+{% endblock %}

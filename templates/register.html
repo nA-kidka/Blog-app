@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Blog{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Регистрация</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="form-group">
+            {{ form.username.label }}
+            {{ form.username(placeholder="Ваше имя пользователя") }}
+            {% if form.username.errors %}<div class="errors">{{ form.username.errors[0] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(placeholder="example@email.com") }}
+            {% if form.email.errors %}<div class="errors">{{ form.email.errors[0] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(placeholder="Не менее 6 символов") }}
+            {% if form.password.errors %}<div class="errors">{{ form.password.errors[0] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            {{ form.confirm_password.label }}
+            {{ form.confirm_password(placeholder="Повторите пароль") }}
+            {% if form.confirm_password.errors %}<div class="errors">{{ form.confirm_password.errors[0] }}</div>{% endif %}
+        </div>
+        {{ form.submit(class="submit-btn", style="width:100%;") }}
+    </form>
+    <p style="margin-top:16px;text-align:center;font-size:0.9rem;color:#aaa;">
+        Уже есть аккаунт? <a href="{{ url_for('login') }}" style="color:#3ea6ff;">Войдите</a>
+    </p>
+</div>
+{% endblock %}

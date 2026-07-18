@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Blog App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('open')">☰</button>
+            <a href="{{ url_for('index') }}" class="header-logo">
+                <span class="logo-icon">▶</span> Blog
+            </a>
+        </div>
+        <div class="header-right">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('create_post') }}" class="header-link">✚ Создать</a>
+                <a href="{{ url_for('user_profile', username=current_user.username) }}" class="avatar">{{ current_user.username[0]|upper }}</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Войти</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" onclick="this.classList.remove('open');document.querySelector('.sidebar').classList.remove('open')"></div>
+    <aside class="sidebar">
+        <div class="nav-section">
+            <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                <span class="nav-icon">🏠</span><span>Главная</span>
+            </a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('feed') }}" class="nav-item {% if request.endpoint == 'feed' %}active{% endif %}">
+                    <span class="nav-icon">📋</span><span>Лента подписок</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-item">
+                    <span class="nav-icon">📋</span><span>Лента подписок</span>
+                </a>
+            {% endif %}
+            <a href="{{ url_for('index') }}?sort=tags" class="nav-item">
+                <span class="nav-icon">🏷️</span><span>Теги</span>
+            </a>
+        </div>
+        {% if current_user.is_authenticated %}
+            <div class="nav-section">
+                <div class="nav-section-title">Подписки</div>
+                <a href="{{ url_for('user_profile', username=current_user.username) }}" class="nav-item {% if request.endpoint == 'user_profile' %}active{% endif %}">
+                    <span class="nav-icon">👤</span><span>Мой канал</span>
+                </a>
+                <a href="{{ url_for('manage_requests') }}" class="nav-item {% if request.endpoint == 'manage_requests' %}active{% endif %}">
+                    <span class="nav-icon">🔔</span><span>Запросы</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-item">
+                    <span class="nav-icon">🚪</span><span>Выйти</span>
+                </a>
+            </div>
+        {% else %}
+            <div class="nav-section">
+                <div class="nav-section-title">Аккаунт</div>
+                <a href="{{ url_for('login') }}" class="nav-item">
+                    <span class="nav-icon">🔑</span><span>Войти</span>
+                </a>
+                <a href="{{ url_for('register') }}" class="nav-item">
+                    <span class="nav-icon">✚</span><span>Регистрация</span>
+                </a>
+            </div>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

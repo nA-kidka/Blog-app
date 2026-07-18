@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}#{{ tag.name }} — Blog{% endblock %}
+{% block content %}
+<h1 class="page-title">#{{ tag.name }}</h1>
+{% if posts %}
+<div class="card-grid">
+    {% for post in posts %}
+    <div class="card">
+        <div class="card-thumb"><span>📄</span></div>
+        <div class="card-body">
+            <h2><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+            <div class="channel-name"><a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username }}</a></div>
+            <div class="meta">{{ post.created_at.strftime('%d.%m.%Y') }}</div>
+            <div class="excerpt">{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</div>
+            <div class="tags">
+                {% for t in post.tags.all() %}
+                    <a href="{{ url_for('posts_by_tag', tag_name=t.name) }}" class="tag{% if t.name == tag.name %}" style="background:#3ea6ff;color:#0f0f0f;{% endif %}">{{ t.name }}</a>
+                {% endfor %}
+            </div>
+            <div class="actions">
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-sm btn-primary">Смотреть</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🏷️</div>
+    <p>Нет публичных постов с этим тегом.</p>
+</div>
+{% endif %}
+{% endblock %}
